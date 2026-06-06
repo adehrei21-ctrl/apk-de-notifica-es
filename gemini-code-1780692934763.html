@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criador de Notificação Premium</title>
+    <style>
+        :root {
+            --bg-color: #0b0b0c;
+            --card-bg: #16161a;
+            --accent-color: #0095f6;
+            --success-color: #34c759;
+            --text-color: #f5f5f7;
+            --input-bg: #242429;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 480px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #a1a1aa;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"], input[type="number"], input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #2e2e33;
+            background: var(--input-bg);
+            color: white;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .row .form-group {
+            flex: 1;
+        }
+
+        .notification-preview-container {
+            background: #1c1c1e;
+            padding: 30px 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            border: 1px dashed #3a3a3c;
+            overflow: hidden;
+            position: relative;
+            height: 120px;
+        }
+
+        @keyframes slideDownUp {
+            0% { transform: translateY(-120px); opacity: 0; }
+            8% { transform: translateY(0); opacity: 1; }
+            92% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-120px); opacity: 0; }
+        }
+
+        .ios-notification {
+            width: 100%;
+            max-width: 340px; 
+            background: rgba(24, 24, 24, 0.9);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 22px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+            animation: slideDownUp 5s infinite ease-in-out;
+        }
+
+        .notif-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notif-avatar-container {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+        }
+
+        .notif-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #333;
+        }
+
+        .notif-app-icon {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(45deg, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 100%);
+        }
+
+        .notif-app-icon::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border: 1.5px solid white;
+            border-radius: 50%;
+            box-sizing: border-box;
+        }
+
+        .notif-text {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .notif-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: #ffffff;
+        }
+
+        .notif-subtitle {
+            font-size: 13px;
+            color: #dddddf;
+            margin-top: 1px;
+        }
+
+        .notif-time {
+            font-size: 12px;
+            color: #8e8e93;
+            align-self: flex-start;
+            margin-top: 2px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent-color);
+            border: none;
+            color: white;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        button:disabled {
+            background: #4b4b4b;
+            cursor: not-allowed;
+        }
+
+        .download-btn {
+            background: var(--success-color);
+            margin-top: 15px;
+            display: block;
+            text-decoration: none;
+            color: white;
+            font-weight: 700;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        #status {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            color: #ffd700;
+        }
+
+        .output-container {
+            margin-top: 25px;
+            text-align: center;
+            display: none;
+        }
+
+        video {
+            width: 100%;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+        
+        #hiddenElements {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Criador de Notificação Premium</h2>
+
+    <div class="form-group">
+        <label>1. Seu Vídeo do Reels:</label>
+        <input type="file" id="videoInput" accept="video/*">
+    </div>
+
+    <div class="form-group">
+        <label>2. Som da Notificação (Opcional):</label>
+        <input type="file" id="audioInput" accept="audio/*">
+    </div>
+
+    <div class="form-group">
+        <label>3. Foto de Perfil (.png ou .jpg):</label>
+        <input type="file" id="avatarInput" accept="image/*">
+    </div>
+
+    <div class="form-group">
+        <label>Nome de quem executou a ação:</label>
+        <input type="text" id="usernameInput" value="Paty">
+    </div>
+
+    <div class="form-group">
+        <label>Texto da Notificação:</label>
+        <input type="text" id="textInput" value="te chamou para seguir">
+    </div>
+
+    <div class="row">
+        <div class="form-group">
+            <label>Aparece em (seg):</label>
+            <input type="number" id="startTime" value="0.6" step="0.1" min="0">
+        </div>
+        <div class="form-group">
+            <label>Some em (seg):</label>
+            <input type="number" id="endTime" value="4.5" step="0.1" min="0">
+        </div>
+    </div>
+
+    <label>Visualização em Tempo Real:</label>
+    <div class="notification-preview-container">
+        <div class="ios-notification" id="notificationBanner">
+            <div class="notif-left">
+                <div class="notif-avatar-container">
+                    <img class="notif-avatar" id="previewAvatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='%23333'/></svg>">
+                    <div class="notif-app-icon" id="previewAppIcon"></div>
+                </div>
+                <div class="notif-text">
+                    <span class="notif-title" id="previewName">Paty</span>
+                    <span class="notif-subtitle" id="previewMsg">te chamou para seguir</span>
+                </div>
+            </div>
+            <div class="notif-time">agora</div>
+        </div>
+    </div>
+
+    <button id="renderBtn">RENDERIZAR VÍDEO</button>
+    
+    <div id="status"></div>
+
+    <div class="output-container" id="outputContainer">
+        <label>Seu vídeo pronto com som e efeito!</label>
+        <video id="outputVideo" controls></video>
+        <a id="downloadLink" class="download-btn" href="#" download="reels_com_notificacao.mp4">📥 BAIXAR VÍDEO NA GALERIA</a>
+    </div>
+</div>
+
+<div id="hiddenElements">
+    <video id="sourceVideo" crossorigin="anonymous" playsinline></video>
+    <audio id="sourceAudio" crossorigin="anonymous"></audio>
+    <canvas id="processingCanvas"></canvas>
+</div>
+
+<script>
+    const usernameInput = document.getElementById('usernameInput');
+    const textInput = document.getElementById('textInput');
+    const avatarInput = document.getElementById('avatarInput');
+    const audioInput = document.getElementById('audioInput');
+    
+    const previewName = document.getElementById('previewName');
+    const previewMsg = document.getElementById('previewMsg');
+    const previewAvatar = document.getElementById('previewAvatar');
+    const renderBtn = document.getElementById('renderBtn');
+    const statusDiv = document.getElementById('status');
+    const outputContainer = document.getElementById('outputContainer');
+    const outputVideo = document.getElementById('outputVideo');
+    const downloadLink = document.getElementById('downloadLink');
+    
+    const sourceVideo = document.getElementById('sourceVideo');
+    const sourceAudio = document.getElementById('sourceAudio');
+    const canvas = document.getElementById('processingCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let userAvatarImg = null;
+
+    usernameInput.addEventListener('input', () => previewName.textContent = usernameInput.value);
+    textInput.addEventListener('input', () => previewMsg.textContent = textInput.value);
+    
+    avatarInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if(file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                previewAvatar.src = event.target.result;
+                userAvatarImg = new Image();
+                userAvatarImg.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    renderBtn.addEventListener('click', async () => {
+        const videoFile = document.getElementById('videoInput').files[0];
+        const audioFile = audioInput.files[0];
+
+        if (!videoFile) {
+            alert('Por favor, selecione o seu vídeo do Reels primeiro!');
+            return;
+        }
+
+        statusDiv.textContent = "Preparando canais de áudio premium...";
+        renderBtn.disabled = true;
+        outputContainer.style.display = 'none';
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+        }
+
+        if (audioFile) {
+            sourceAudio.src = URL.createObjectURL(audioFile);
+        }
+        sourceVideo.src = URL.createObjectURL(videoFile);
+        
+        sourceVideo.onloadedmetadata = function() {
+            canvas.width = sourceVideo.videoWidth;
+            canvas.height = sourceVideo.videoHeight;
+            
+            const start = parseFloat(document.getElementById('startTime').value);
+            const end = parseFloat(document.getElementById('endTime').value);
+            const animationDuration = 0.3;
+            
+            statusDiv.textContent = "Gravando vídeo com alta compatibilidade...";
+
+            const dest = audioCtx.createMediaStreamDestination();
+            const videoTrack = canvas.captureStream(30).getVideoTracks()[0];
+            
+            try {
+                const videoAudioSource = audioCtx.createMediaElementSource(sourceVideo);
+                videoAudioSource.connect(dest);
+                videoAudioSource.connect(audioCtx.destination);
+            } catch(e) { console.log(e); }
+
+            if (audioFile) {
+                const customAudioSource = audioCtx.createMediaElementSource(sourceAudio);
+                customAudioSource.connect(dest);
+                customAudioSource.connect(audioCtx.destination);
+            }
+
+            const combinedStream = new MediaStream([videoTrack, dest.stream.getAudioTracks()[0]]);
+            
+            let options = { mimeType: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2' };
+            if (!MediaRecorder.isTypeSupported(options)) {
+                options = { mimeType: 'video/mp4' };
+            }
+            
+            const mediaRecorder = new MediaRecorder(combinedStream, options);
+            const chunks = [];
+            
+            mediaRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+            
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(chunks, { type: 'video/mp4' });
+                const videoURL = URL.createObjectURL(blob);
+                outputVideo.src = videoURL;
+                downloadLink.href = videoURL;
+                statusDiv.textContent = "✓ Vídeo pronto!";
+                outputContainer.style.display = 'block';
+                renderBtn.disabled = false;
+                audioCtx.close();
+            };
+
+            sourceVideo.play();
+            mediaRecorder.start();
+
+            let soundTriggered = false;
+
+            function drawFrame() {
+                if (sourceVideo.paused || sourceVideo.ended) {
+                    mediaRecorder.stop();
+                    return;
+                }
+                
+                ctx.drawImage(sourceVideo, 0, 0, canvas.width, canvas.height);
+                const currentTime = sourceVideo.currentTime;
+                
+                if (audioFile && currentTime >= (start - animationDuration) && !soundTriggered) {
+                    sourceAudio.play();
+                    soundTriggered = true;
+                }
+                
+                if (currentTime >= (start - animationDuration) && currentTime <= (end + animationDuration)) {
+                    let progress = 1;
+                    if (currentTime >= (start - animationDuration) && currentTime < start) {
+                        progress = (currentTime - (start - animationDuration)) / animationDuration;
+                        progress = progress * (2 - progress); // easeOut
+                    } else if (currentTime > end && currentTime <= (end + animationDuration)) {
+                        progress = 1 - ((currentTime - end) / animationDuration);
+                        progress = progress * progress; // easeIn
+                    }
+
+                    if (progress > 0) {
+                        drawNativeNotification(ctx, canvas.width, canvas.height, progress);
+                    }
+                }
+                
+                requestAnimationFrame(drawFrame);
+            }
+            
+            function drawNativeNotification(c, w, h, alpha) {
+                c.save();
+                c.globalAlpha = alpha;
+
+                // Configuração responsiva baseada no tamanho do canvas
+                const nW = w * 0.9;
+                const nH = h * 0.09 > 85 ? h * 0.09 : 85; 
+                const nX = (w - nW) / 2;
+                const nY = h * 0.05;
+
+                // Desenha o fundo escuro do IOS
+                c.fillStyle = "rgba(24, 24, 24, 0.94)";
+                c.beginPath();
+                c.roundRect(nX, nY, nW, nH, 22);
+                c.fill();
+                c.strokeStyle = "rgba(255,255,255,0.08)";
+                c.lineWidth = 1;
+                c.stroke();
+
+                // Desenha o Avatar do usuário (ou círculo cinza)
+                const avSize = nH * 0.52;
+                const avX = nX + 16;
+                const avY = nY + (nH - avSize) / 2;
+
+                c.save();
+                c.beginPath();
+                c.arc(avX + avSize/2, avY + avSize/2, avSize/2, 0, Math.PI*2);
+                c.clip();
+                if (userAvatarImg) {
+                    c.drawImage(userAvatarImg, avX, avY, avSize, avSize);
+                } else {
+                    c.fillStyle = "#333335";
+                    c.fill();
+                }
+                c.restore();
+
+                // Desenha o Mini Ícone do Instagram acoplado perfeitamente
+                const icSize = avSize * 0.42;
+                const icX = avX + avSize - icSize + 2;
+                const icY = avY + avSize - icSize + 2;
+
+                c.save();
+                c.beginPath();
+                c.arc(icX + icSize/2, icY + icSize/2, icSize/2, 0, Math.PI*2);
+                c.clip();
+                
+                // Gradiente nativo do Instagram
+                let grad = c.createLinearGradient(icX, icY + icSize, icX + icSize, icY);
+                grad.addColorStop(0, '#fdf497');
+                grad.addColorStop(0.15, '#fd5949');
+                grad.addColorStop(0.5, '#d6249f');
+                grad.addColorStop(1, '#285AEB');
+                c.fillStyle = grad;
+                c.fill();
+                
+                // Detalhe interno do ícone da câmera
+                c.strokeStyle = "#ffffff";
+                c.lineWidth = icSize * 0.12;
+                c.beginPath();
+                c.arc(icX + icSize/2, icY + icSize/2, icSize * 0.18, 0, Math.PI*2);
+                c.stroke();
+                c.restore();
+
+                // Textos da Notificação
+                const textX = avX + avSize + 14;
+                const nameText = usernameInput.value;
+                const msgText = textInput.value;
+                
+                // Nome do Usuário
+                c.fillStyle = "#ffffff";
+                c.font = `bold ${nH * 0.19}px -apple-system, BlinkMacSystemFont, "Segoe UI"`;
+                c.textBaseline = "top";
+                c.fillText(nameText, textX, nY + nH * 0.24);
+
+                // Mensagem
+                c.fillStyle = "#dddddf";
+                c.font = `${nH * 0.17}px -apple-system, BlinkMacSystemFont, "Segoe UI"`;
+                c.fillText(msgText, textX, nY + nH * 0.52);
+
+                // Texto "agora"
+                c.fillStyle = "#8e8e93";
+                c.font = `${nH * 0.15}px -apple-system, BlinkMacSystemFont, "Segoe UI"`;
+                c.textAlign = "right";
+                c.fillText("agora", nX + nW - 16, nY + nH * 0.24);
+
+                c.restore();
+            }
+            
+            drawFrame();
+        };
+    });
+</script>
+</body>
+</html>
